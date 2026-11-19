@@ -136,6 +136,10 @@ Whenever commanded using `usb on` at the UART interface, the microcontroller wil
 
 When the USB CDC Ethernet mode is enabled, any commands which can be sent to SCARI via UART can also be sent in the form of newline-terminated strings within UDP packets, one per line, to UDP port 23. As of this writing, only a small subset of commands will result in UDP responses.
 
+## PPP connectivity
+
+The UART can differentiate between newline-terminated text and PPP packets without requiring a mode switch, and will complete a handshake with a laptop or SBC running `pppd` with appropriate arguments. All functionality available via USB CDC Ethernet is also available, at lower data rates, via the PPP interface.
+
 ## Use
 
 Format an SDMMC card using a tool such as the official tool from sdcard.org, which is careful to align the FAT filesystem clusters to the physical erase cycle size of the card. For cards smaller than 64 GB, the formatter tool will choose FAT32 rather than exFAT, which would result in some operations taking prohivitively long. If this is the case, reformat the card using the mechanism built into your operating system.
