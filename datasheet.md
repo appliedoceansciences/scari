@@ -32,6 +32,8 @@ On older versions, the copy of the data stored on the acoustic DAQ microSD card 
 
 On newer versions, a replay mechanism is available whereby a continuously recording DAQ, paired with a periodically booted Linux SBC attached via USB, will allow all data recorded since the previous boot to be replayed from the DAQ microSD card at faster than real time, seamlessly transitioning to normal real time speed once it is caught up, without interrupting recording of new data. The speed of this faster-than-real-time replay is limited by the 12 Mbit USB link - lower sample rates will therefore require that the Linux SBC be booted for proportionally less time to receive all the recorded data over some interval.
 
+File-based access to snippets of past recorded data is also possible via the [TFTP](https://www.rfc-editor.org/info/rfc1350/) protocol, over either the USB CDC Ethernet or PPP UART interfaces, including while still recording.
+
 ## Interface
 
 ### LED
