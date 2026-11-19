@@ -104,7 +104,9 @@ These messages encode pixel values, or equivalently, power per band, in a format
 
 The set of frequency bins is logarithmically spaced, switching to linear spacing below a limit determined uniquely by the values of `df` and `bands_per_octave`. Specifically, the first of the log-spaced output bins would be the Nth linearly spaced frequency bin from DC, counting from zero, where `N = ceil(bands_per_octave / log(2))`. By convention, the lowest two linear frequency bins (the DC bin and the one adjacent to it) are omitted, as they are dominanted by whatever residual DC component is present, such that there are `N - 2` linearly-spaced bins in each message, and the first of the log-spaced bins is centered at a frequency of `N * df`. Python functions are available which map back and forth between frequency and bin index, given `df` and `bands_per_octave`.
 
-The `bands_per_octave` parameter is potentially configurable at runtime, if there is demand for it. The value of `df` depends on the ADC sample rate and the FFT length. The FFT length is not configurable, as most use cases would prefer a value at least as large as the available SRAM permits, and fixing it at compile time allows for a longer FFT length within the available SRAM.
+The `bands_per_octave` parameter is configurable at runtime. The practical range of values of interest is from 3 to 162, the latter being the largest value that results in a `$PGRAM` shorter than 1024 bytes, including its terminating newlines.
+
+The value of `df` depends on the ADC sample rate and the FFT length. At the time of this writing, the FFT length is not configurable, as most use cases would prefer a value at least as large as the available SRAM permits.
 
 The log-frequency bins are populated with weighted averages over a sliding window of the original linear Hann-windowed FFT bins, with width and normalization calculated such that properties of interest are continuous across the lin-log boundary. The frequency of a high-SNR tone in either region can be correctly inferred to sub-bin precision, and renormalizing the spectrogram to show noise spectral density in power per Hz works as expected.
 
