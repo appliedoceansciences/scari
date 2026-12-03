@@ -24,13 +24,13 @@ The file currently being written has a `.tmp` extension, rather than a `.wav` ex
 
 If, upon powerup, the firmware notices that the most recent directory still contains a file with a `.tmp` extension, then its actual filled state is estimated from the `.wav` header, and it is truncated to that size and renamed. Since the `.wav` header is only updated once every few seconds, this will typically result in a loss of the last few seconds of recorded data upon powerup, after an abrupt poweroff.
 
-The set of numbered directories increments from `000000` to `999999` and, unless data has been deleted from the card, it will then fail to continue to log data, although the firmware will continue to perform other processing and passthrough tasks.
+The set of numbered directories increments from `000000` to `999999` and, unless data has been deleted from the card, it will then fail to continue to log data, although the firmware will continue to perform other processing and passthrough tasks. On newer versions, the firmware will have previously reserved space in a 4 GB file called `.last`, and once regular files or directories cannot be created, this file will be used repeatedly.
 
 #### Data access while deployed
 
 On older implementations, the data stored on the acoustic DAQ microSD card cannot be retrieved by the Linux SBC. Recovery of data recorded to the microSD card on the acoustic DAQ is only possible by removal of the SD card.
 
-On newer versions, a replay mechanism is available whereby a continuously recording DAQ, paired with a periodically booted Linux SBC attached via USB, will allow all data recorded since the previous boot to be replayed from the DAQ microSD card at faster than real time, seamlessly transitioning to normal real time speed once it is caught up, without interrupting recording of new data. The speed of this faster-than-real-time replay is limited by the 12 Mbit USB link - lower sample rates will therefore require that the Linux SBC be booted for proportionally less time to receive all the recorded data over some interval.
+On newer versions, a replay mechanism is available whereby a continuously recording DAQ, paired with a periodically booted Linux SBC attached via USB, will allow all data recorded since the previous boot to be replayed from the DAQ microSD card at faster than real time, seamlessly transitioning to normal real time speed once it is caught up, without interrupting recording of new data. The speed of this faster-than-real-time replay is limited by the 12 Mbit USB link - lower sample rates will therefore require that the Linux SBC be booted for proportionally less time to receive all the recorded data over some interval. The `.last` file documented above is used upon card space exhaustion to continue providing this functionality indefinitely.
 
 File-based access to snippets of past recorded data is also possible via the [TFTP](https://www.rfc-editor.org/info/rfc1350/) protocol, over either the USB CDC Ethernet or PPP UART interfaces, including while still recording.
 
