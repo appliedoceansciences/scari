@@ -1,12 +1,12 @@
 # SCARI acoustic data acquisition system
 
-SCARI is a low power acoustic data acquisition system which samples a delta-sigma ADC and records continuously to nonvolatile SDMMC storage with a low steady state power consumption. The data is recorded as s16le PCM .wav files, with measures taken to minimize power consumption and maximize card lifetime. Secondary functionality allows computation of band level statistics and spectrograms in real time, which are emitted in compact representations via UART, and transmission of raw samples via USB to a host processor for soft-realtime processing.
+SCARI is a low-power acoustic data acquisition system which samples a delta-sigma ADC and records continuously to nonvolatile SDMMC storage. The data is recorded as s16le PCM .wav files, with measures taken to minimize power consumption and maximize card lifetime. Secondary functionality allows computation of band level statistics and spectrograms in real time, which are emitted in compact representations via UART, and transmission of raw samples via USB to a host processor for soft-realtime processing.
 
-The scope of this document is interface and usage details of interest to an end user or integrator, which are common across different hardware implementations of SCARI. Details specific to the SAMD51 or RP2350 variants of SCARI or of interest only to firmware maintainers shall be documented elsewhere.
+The scope of this document is interface and usage details of interest to an end user or integrator, which are common across different hardware implementations of SCARI except where noted. Details of interest only to firmware maintainers shall be documented elsewhere.
 
 ## Acoustic data
 
-The resolution of samples emitted by the ADC is 24 bits (although the effective linear SNR of the components upstream implies about 19 effective bits). In order to reduce power consumption and improve lifetime of the nonvolatile storage, these samples are dithered by adding a triangular PDF dither function, prior to truncation to 16 bits of precision. This is a well-established audio technique that whitens the quantization noise, allowing subsequent FFT based processing to recover the extra few bits of resolution, and see tones that would otherwise be below the quantization noise floor.
+The resolution of samples emitted by the ADC is 24 bits (although the linear SNR of the components upstream implies slightly fewer effective bits). In order to reduce power consumption and improve lifetime of the nonvolatile storage, these samples are dithered by adding a triangular PDF dither function, prior to truncation to 16 bits of precision. This is a well-established audio technique that whitens the quantization noise, allowing subsequent FFT based processing to recover the extra few bits of resolution, and see tones that would otherwise be below the quantization noise floor.
 
 By default, the most significant 16 of the 24 bits are kept by the dithering and truncation, preserving the full-scale range of the ADC, but a "preshift gain" knob can be used to move the kept 16 bits of dynamic range down by one or several bits, giving 6 dB of additional gain per bit, at the expense of increased risk of clipping.
 
@@ -20,7 +20,7 @@ For each logging session, the DAQ firmware will create a numbered directory, and
 
 #### Fault handling
 
-The file currently being written has a `.tmp` extension, rather than a `.wav` extension, and is always the maximum permissible size (i.e. approximately 4 GB). When closing the file, it is renamed to have a .wav extension, and the most up-to-date notion of its absolute start time is used to generate the filename. If it is the final file in the logging session, it is truncated to its filled amount.
+The file currently being written has a `.tmp` extension, rather than a `.wav` extension, and is always the maximum permissible size (approximately 4 GB). When closing the file, it is renamed to have a `.wav` extension, and the most up-to-date notion of its absolute start time is used to generate the filename. If it is the final file in the logging session, it is truncated to its filled amount.
 
 If, upon powerup, the firmware notices that the most recent directory still contains a file with a `.tmp` extension, then its actual filled state is estimated from the `.wav` header, and it is truncated to that size and renamed. Since the `.wav` header is only updated once every few seconds, this will typically result in a loss of the last few seconds of recorded data upon powerup, after an abrupt poweroff.
 
@@ -28,7 +28,7 @@ The set of numbered directories increments from `000000` to `999999` and, unless
 
 #### Data access while deployed
 
-On older versions, the copy of the data stored on the acoustic DAQ microSD card cannot be retrieved by the Linux SBC. Recovery of data recorded to the microSD card on the acoustic DAQ is only possible by removal of the SD card.
+On older implementations, the data stored on the acoustic DAQ microSD card cannot be retrieved by the Linux SBC. Recovery of data recorded to the microSD card on the acoustic DAQ is only possible by removal of the SD card.
 
 On newer versions, a replay mechanism is available whereby a continuously recording DAQ, paired with a periodically booted Linux SBC attached via USB, will allow all data recorded since the previous boot to be replayed from the DAQ microSD card at faster than real time, seamlessly transitioning to normal real time speed once it is caught up, without interrupting recording of new data. The speed of this faster-than-real-time replay is limited by the 12 Mbit USB link - lower sample rates will therefore require that the Linux SBC be booted for proportionally less time to receive all the recorded data over some interval.
 
