@@ -138,7 +138,7 @@ The microcontroller presents itself to a USB host as a USB CDC Ethernet or seria
 
 Newer versions of SCARI enable the USB port on startup, and (unless commanded otherwise or needed for output) turn it off as soon as the acoustic sampling is started, and turn it back on when/if data flow stops. On older versions, a `usb on` or `$PCFG` containing `,usb` must arrive via the UART before the firmware enables the USB port. On newer versions, these still toggle whether USB remains enabled while data is flowing or not.
 
-When the USB CDC Ethernet mode is enabled, any commands which can be sent to SCARI via UART can also be sent in the form of newline-terminated strings within UDP packets, one per line, to UDP port 23. As of this writing, only a small subset of commands will result in UDP responses.
+When the USB CDC Ethernet mode is enabled, any commands which can be sent to SCARI via UART can also be sent in the form of newline-terminated strings within UDP packets, one per line, to UDP port 22 or 23, the difference being that commands sent to port 22 will result in both "stdout" and "stderr"-like responses (i.e. responses meant for another piece of logic and human eyeballs, respectively), whereas port 23 will result in only the "stdout" responses.
 
 ## PPP connectivity
 
