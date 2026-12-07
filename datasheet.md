@@ -134,7 +134,9 @@ Conversion of these values from mean-squared SPL in uPa², to SEL in uPa² secon
 
 ## USB connectivity
 
-Whenever commanded using `usb on` at the UART interface, the microcontroller will enable its USB port and present itself to a USB host as a USB CDC Ethernet or serial device, depending on version. Opening this device with the associated `udp_to_shm` or `cobs_to_shm` utilities, depending on version, will result in a logging and soft-realtime processing capability as documented in those repositories.
+The microcontroller presents itself to a USB host as a USB CDC Ethernet or serial device, depending on version. Opening this device with the associated `udp_to_shm` or `cobs_to_shm` utilities, depending on version, will result in a logging and soft-realtime processing capability as documented in those repositories.
+
+Newer versions of SCARI enable the USB port on startup, and (unless commanded otherwise or needed for output) turn it off as soon as the acoustic sampling is started, and turn it back on when/if data flow stops. On older versions, a `usb on` or `$PCFG` containing `,usb` must arrive via the UART before the firmware enables the USB port. On newer versions, these still toggle whether USB remains enabled while data is flowing or not.
 
 When the USB CDC Ethernet mode is enabled, any commands which can be sent to SCARI via UART can also be sent in the form of newline-terminated strings within UDP packets, one per line, to UDP port 23. As of this writing, only a small subset of commands will result in UDP responses.
 
