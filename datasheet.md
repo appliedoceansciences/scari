@@ -161,3 +161,21 @@ A Sandisk High Endurance 256 GB card worked but used considerably more power tha
 Other known working cards: Sandisk Ultra 64GB Class 10, Sandisk Extreme 1TB (draws significantly more power than the Samsung 1TB card)
 
 Known NOT working cards: Cheap Amazon Kootion 64 GB. The lower quality cards may or may not work if more strict assumptions are satisfied w/r series resistors on the SPI pins, baud rate, power supply decoupling, and whatnot - this will require more testing.
+
+## Version history
+
+Key user-visible changes, feature additions, and important fixes are listed below. Unless otherwise noted, these apply to firmware running on the RP2350 hardware ("SCARI v2").
+
+- Firmware versions 20261207T1729Z (40bca4f570) and newer enable the USB peripheral whenever acoustic data is not flowing, allowing configuration and use without UART access in some scenarios
+
+- Firmware versions 20261117T1658Z (bac234631a) and newer contain a fix for an issue in the USB Ethernet stack that could result in data loss at high data rates.
+
+- Firmware versions 20261029T2353Z (ec9c4ca040) and newer allow the PGRAM bands (bins) per octave to be overridden from the default value of 48 by specifying "bpo" at the UART or in the PCFG mechanism
+
+- Firmware versions 20261002T2219Z (3d08587045) and newer allow any newline-terminated command that can arrive via the UART to also arrive in a UDP packet on port 22 or 23, via either the PPP or USB Ethernet interfaces
+
+- Firmware versions 20260928T2010Z (06a929fa57) and newer allow PPP connectivity via the UART, interleaved with the existing newline-delimited human-readable traffic, and add TFTP server functionality over both this interface and the USB Ethernet interface, in turn allowing file-based access to the SD card while recording
+
+- Firmware versions 20260910T2307Z (cbb79b7a0c) and newer replace COBS over USB CDC serial with UDP over USB CDC Ethernet as the mechanism for sending acoustic data packets to a USB host, necessitating a change from `cobs_to_shm` to `udp_to_shm` on the latter, but otherwise not modifying the expectations of software downstream of the `shm` mechanism
+
+- Firmware versions 20260628T1526Z (85eb368e6c) and newer allow the PGRAM output time resolution ("dt") to be specified via the PCFG mechanism
